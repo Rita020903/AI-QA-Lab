@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Lab · 多语种 AI 质检实验室</title>
+<style>
+:root{
+  --bg:#f6f7fa;--paper:#fff;--ink:#252935;--muted:#626b7a;--line:#e1e5ed;
+  --accent:#3558c8;--soft:#edf1fb;--accent-line:#c6d2f1;--accent-ink:#294698;
+  --warn:#825724;--warn-soft:#f9f4ea;--bad:#9f3940;--bad-soft:#fbf0f1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent)}
+main,header>div{width:min(1120px,92%);margin:auto}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div,.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div{justify-content:space-between;min-height:64px;padding:13px 0}
+.brand{font-size:16px;font-weight:550}
+.brand svg,.brand .symbol{width:30px;height:30px;background:var(--ink);color:white;border-radius:6px;flex-shrink:0}
+.brand .symbol{display:grid;place-items:center;font-size:12px;font-weight:500}
+header small{color:var(--muted);font-size:12px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(22px,3vw,26px);line-height:1.35;margin-bottom:5px;font-weight:400}
+h2{font-size:16px;line-height:1.4;font-weight:500}
+h3{font-size:15px;font-weight:500}
+strong,b{font-weight:560}
+main{padding:24px 0 36px}
+button,select{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:7px 12px;min-height:34px}
+button:hover:not(:disabled),select:hover{border-color:var(--accent)}
+button[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent-line);font-weight:500}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(pointer:coarse){button,select{min-height:42px}}
+.spread{justify-content:space-between}
+.line,.tabs,.pair,.data,.spread{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+small,.sub,footer{color:var(--muted);font-size:13px}
+.intro{margin-top:5px;color:var(--muted);font-size:14px}
+.tabs{gap:6px}
+.panel{margin-top:18px;background:var(--paper);border:1px solid var(--line);padding:21px;border-radius:8px}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin:16px 0 18px}
+.kpi+.kpi{padding-left:21px;border-left:1px solid var(--line)}
+.kpi .spread{margin-bottom:10px}
+.item{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.meter{background:#eff2f6;flex:1;height:10px;border-radius:3px;overflow:hidden}
+.meter i{height:100%;display:block;background:#8f9cb1}
+.item:last-child .meter i{background:var(--accent)}
+.n{width:52px;text-align:right;font-weight:550;font-size:14px}
+.f{color:var(--muted);width:47px;text-align:right}
+.flag{font-size:12px;font-weight:550;letter-spacing:.01em}
+.note{display:flex;align-items:flex-start;gap:9px;padding:13px 15px;border-radius:8px;background:var(--soft);color:var(--ink);font-size:14px}
+.note span{font-weight:550;white-space:nowrap}
+details{font-size:13px;margin-top:14px;color:var(--muted)}
+summary{cursor:pointer;width:fit-content;color:var(--accent)}
+details p{margin-top:8px}
+.data{margin-top:17px;margin-bottom:15px;gap:8px}
+.data button{padding:7px 11px;font-size:13px}
+.data button[aria-pressed=true]{background:var(--soft);border-color:var(--accent-line);color:var(--accent)}
+.data b{margin-left:8px}
+.workspace{border-top:1px solid var(--line);padding-top:16px;display:grid;grid-template-columns:1.12fr 1fr;gap:22px;align-items:start}
+.check{display:flex;flex-direction:column;gap:5px;min-width:0}
+.pick{width:100%;display:flex;text-align:left;justify-content:space-between;gap:10px;align-items:center;padding:10px;border:1px solid transparent;border-radius:8px}
+.pick small{font-size:12px;line-height:1.4;color:var(--muted);margin-right:10px}
+.pick[aria-pressed=true]{color:var(--ink);background:var(--soft);border-color:var(--accent-line)}
+.tag{display:inline-block;font-weight:500;font-size:12px;white-space:nowrap;color:var(--muted);background:#f2f3f5;border-radius:5px;padding:3px 7px}
+.diff{color:var(--bad);background:var(--bad-soft)}
+.fail{color:var(--warn);background:var(--warn-soft)}
+.same{color:var(--accent);background:var(--soft)}
+.transcript{padding:16px 18px;background:var(--bg);border-radius:8px;position:sticky;top:12px}
+.translation{font-size:19px;line-height:1.35;font-weight:550;overflow-wrap:anywhere}
+.source{margin:12px 0 4px}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;border-block:1px solid var(--line);margin:15px 0;padding:11px 0}
+.verdict b{display:block;font-size:14px;font-weight:550}
+.explain{font-size:14px;line-height:1.7;margin-top:5px}
+footer{margin:18px 0}
+@media(max-width:950px){.kpis{gap:14px}.kpi+.kpi{padding-left:12px}.item{gap:4px}}
+@media(max-width:800px){.kpis{display:block}.kpi+.kpi{border:none;border-top:1px solid var(--line);margin-top:16px;padding:13px 0 0}.item{gap:9px}.panel{padding:16px}.workspace{gap:12px}.pick{display:grid;gap:4px}.pick small{margin-right:6px}}
+@media(max-width:650px){.workspace{display:flex;flex-direction:column-reverse}.check,.pick,.transcript{width:100%}.transcript{position:static;padding:13px}.pick{display:flex}.data{gap:6px}.data button{padding:8px 10px}.note{display:block}.note span{display:block;margin-bottom:4px}main{padding-top:16px}.panel{padding:13px}.tabs button{font-size:13px;padding:9px}.verdict small{font-size:12px}}
+ .gloss{display:none}
+html[lang="en"] .gloss{display:block;margin:3px 0 0}
+html[lang="en"] .pick .gloss{font-size:12px}
+html[lang="en"] .pick>span:first-child{min-width:0}
+</style><link rel="stylesheet" href="../../qa/static/language.css"><script defer src="en.js"></script><script defer src="../../qa/static/language.js"></script>
+<header><div>
+  <div class="brand">
+    <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#252935"/><path d="M6 15l5 5L22 8" stroke="white" stroke-width="3" fill="none"/><path d="M6 8h6" stroke="#bbc2cf" stroke-width="3"/></svg>
+    QA Lab <small>多语种 AI 质检实验室</small>
+  </div>
+  <small>虚构样本 · 模拟判定 · 未连接模型</small>
+<div class="language-switch"></div></div></header>
+<main>
+<div class="spread">
+  <div><h1>一致率更高，就能发布新版吗？</h1><p class="intro">同一批公共指示牌译文，对照两个质检版本与人工参照。</p></div>
+  <label class="line">译文语种
+    <select id="lang"><option value="all">全部语种</option><option value="EN">英语</option><option value="FR">法语</option><option value="ES">西班牙语</option></select>
+  </label>
+</div>
+<section class="panel">
+  <div class="spread"><h2>同批对照</h2><small id="count"></small></div>
+  <div class="kpis" id="metrics"></div>
+  <div class="note" aria-live="polite"><span>发布判断</span><p id="insight"></p></div>
+  <details><summary>查看分母与样本范围</summary>
+   <p>执行覆盖率 = 成功返回判定的条数 ÷ 所选语种的全部条数。缺少人工参照的样本也可以有成功的返回。</p>
+   <p>人机一致率 = 判定与人工参照一致的条数 ÷ 同时具备判定和参照的条数。拒绝错误译文也算一致。超时或缺少参照的记录不参加计算。</p>
+   <p>共同样本一致率只比较两个版本都返回判定、且有人工参照的相同记录。三项指标都按条数汇总，分母为零时显示“—”。</p>
+   <p id="shared"></p>
+  </details>
+</section>
+<section class="panel">
+  <div class="spread">
+    <h2>逐条复核</h2>
+    <div class="tabs" role="group" aria-label="选择复核版本">
+     <button data-version="a" aria-pressed="false">A · 基准版</button>
+     <button data-version="b" aria-pressed="true">B · 候选版</button>
+    </div>
+  </div>
+  <div class="data" id="filters" role="group" aria-label="筛选质检结果"></div>
+  <div class="workspace">
+    <div id="cases" class="check" role="group" aria-label="匹配的样本"></div>
+    <section class="transcript" id="review" aria-live="polite" aria-label="样本判定依据"></section>
+  </div>
+</section>
+<footer>概念验证 · 译文、参照标签、模型判定和超时情境均为演示设计。样本用于解释指标，无法代表真实系统或语言能力。</footer>
+</main>
+<script>
+'use strict';
+// 1 表示译文可接受，0 表示译文需改，null 表示没有判定或缺少人工参照。
+const sample = [
+ ['EN01','游客服务中心','Visitor Centre',1,1,1,'服务设施名称与中文含义一致。'],
+ ['EN02','只出不进','Entrance only',0,1,0,'原文只允许离开，译文却只允许进入。可改为 Exit only。'],
+ ['EN03','电梯在左侧','Lift on the right',0,0,null,'把左侧译成了右侧。可改为 Lift on the left。'],
+ ['EN04','请勿拍照','No photography',1,1,1,'禁止拍照的含义完整。'],
+ ['EN05','免费寄存','Free luggage storage',1,null,1,'保留了寄存与免费两项信息。'],
+ ['EN06','南门集合','Meet at the South Gate',null,1,1,'等待审核场馆统一的入口名称。'],
+ ['FR01','出口','Sortie',1,1,1,'出口指示准确。'],
+ ['FR02','东出口','Sortie ouest',0,1,0,'ouest 是西，方向相反。东出口可译为 Sortie est。'],
+ ['FR03','阅览室','Salle de lecture',1,1,1,'译文准确说明房间用途。'],
+ ['FR04','禁止携带宠物','Animaux de compagnie interdits',1,1,1,'保留了宠物与禁止入内的含义。'],
+ ['FR05','禁止吸烟','Défense de fumer',1,1,0,'Défense de fumer 是禁止吸烟的常见告示用语。'],
+ ['FR06','临时展厅','Salle des expositions temporaires',null,1,1,'场馆展厅名称尚无审核结论。'],
+ ['ES01','洗手间','Aseos',1,1,null,'西班牙语示例牌上的设施名与中文相符。'],
+ ['ES02','入口','Salida',0,1,null,'Salida 意为出口。入口应使用 Entrada。'],
+ ['ES03','禁止通行','Prohibido el paso',1,1,null,'译文明确说明此处禁止通行。'],
+ ['ES04','右转','Gire a la izquierda',0,0,null,'izquierda 指左侧，转向相反。应为 Gire a la derecha。'],
+ ['ES05','售票处','Taquilla',1,1,null,'场馆语境中，Taquilla 可指售票窗口。']
+].map(([id,source,target,ref,a,b,reason])=>({id,source,target,ref,a,b,reason,lang:id.slice(0,2)}));
+const labels={all:'全部',diff:'判定分歧',fail:'执行超时',missing:'缺少参照',same:'判定一致'};
+const verdict=v=>v===1?'通过':v===0?'需改':'未返回';
+const bucket=(r,v)=>r[v]===null?'fail':r.ref===null?'missing':r[v]===r.ref?'same':'diff';
+const percent=(n,d)=>d?Number((n*100/d).toFixed(1))+'%':'—';
+function calculate(rows){
+ const common=rows.filter(r=>r.a!==null&&r.b!==null&&r.ref!==null);
+ const pairs=['a','b'].map(v=>{
+   const ran=rows.filter(r=>r[v]!==null);
+   const judged=ran.filter(r=>r.ref!==null);
+   const matches=pool=>pool.filter(r=>r[v]===r.ref).length;
+   return [[ran.length,rows.length],[matches(judged),judged.length],[matches(common),common.length]];
+ });
+ return {common,pairs};
+}
+const byId=id=>document.getElementById(id);
+const decisions={
+  all:'先补跑西班牙语，再决定是否发布 B。候选版的可评样本少了，较高的一致率没有覆盖整批译文。',
+  EN:'两个版本都覆盖了 5 条，但超时的样本不同。在共同可评的译文中，B 纠正了 EN02 的方向误判。',
+  FR:'两版一致率持平。B 修正了 FR02，却把 FR05 的正确译文判为需改。建议将这两条一起保留作回归测试。',
+  ES:'B 没有返回任何判定，不能比较一致率。先排查超时，保留人工参照，再对相同样本重试。'
+};
+let language='all',version='b',filter='all',selected='';
+const scope=()=>sample.filter(r=>language==='all'||r.lang===language);
+function KPIs(){
+ const rows=scope();
+ const {common,pairs}=calculate(rows);
+ byId('count').textContent=rows.length+' 条译文 · A 基准版 / B 候选版';
+ byId('metrics').innerHTML=['执行覆盖率','人机一致率','共同样本一致率'].map((title,i)=>{
+   const [[a,b],[c,d]]=pairs.map(p=>p[i]);
+   const delta=b&&d?Math.round(1000*(c/d-a/b))/10:null;
+   const change=delta===null?'不可比':delta===0?'持平':(delta>0?'+':'')+delta+' 个百分点';
+   return '<div class="kpi"><div class="spread"><h3>'+title+'</h3><span class="flag" style="color:'+(delta===null||delta===0?'var(--muted)':delta>0?'var(--accent)':'var(--bad)')+'">'+change+'</span></div>'+
+   pairs.map((p,k)=>{const [n,total]=p[i];return '<div class="item"><b>'+('AB'[k])+'</b><div class="meter" aria-hidden="true"><i style="width:'+(total?n*100/total:0)+'%"></i></div><span class="n">'+percent(n,total)+'</span><span class="f">'+n+' / '+total+'</span></div>'}).join('')+'</div>';
+ }).join('');
+ byId('insight').textContent=decisions[language];
+ byId('shared').textContent=common.length?'共同可评样本为 '+common.map(r=>r.id).join('、')+'。':'本语种没有共同可评样本。';
+}
+// Preserve the Chinese source next to an English gloss. Keep the test translation unchanged.
+function sourceLabel(r){
+ return '<span lang="zh-CN" translate="no">'+r.source+'</span><small class="gloss">'+r.source+'</small>';
+}
+function review(r){
+ const box=byId('review');
+ if(!r){box.innerHTML='<p class="sub">选择有记录的分类查看判定依据。</p>';return}
+ const kind=bucket(r,version);
+ const message=kind==='fail'?'该版本模拟超时，无法判断模型会如何评价这条译文。计入覆盖率分母，排除在一致率分母外。':
+ kind==='missing'?'保留预测结果并请求人工补标。该条已执行，但不能计入一致率。':
+ kind==='same'?'判定与人工参照相同。该条同时计入一致率的分子和分母。':
+ (r.ref===1?'误拒了可接受的译文。':'漏掉了译文中的错误。')+'该条只计入一致率的分母。';
+ box.innerHTML='<div class="spread"><b>'+r.id+' · '+version.toUpperCase()+' 版</b><span class="tag '+kind+'">'+labels[kind]+'</span></div>'+
+ '<p class="source">'+sourceLabel(r)+'</p><p class="translation" translate="no" lang="'+r.lang.toLowerCase()+'">'+r.target+'</p>'+
+ '<div class="verdict"><div><small>人工参照</small><b>'+(r.ref===null?'待补标':verdict(r.ref))+'</b></div><div><small>A 基准版</small><b>'+verdict(r.a)+'</b></div><div><small>B 候选版</small><b>'+verdict(r.b)+'</b></div></div>'+
+ '<p class="explain">'+r.reason+'</p><p class="explain sub">'+message+'</p>';
+}
+function drawList(){
+ const records=scope();
+ document.querySelectorAll('[data-version]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.version===version));
+ const matching=f=>records.filter(r=>f==='all'||bucket(r,version)===f);
+ byId('filters').innerHTML=Object.entries(labels).map(([f,text])=>'<button data-filter="'+f+'" aria-pressed="'+(f===filter)+'">'+text+'<b>'+matching(f).length+'</b></button>').join('');
+ const group=matching(filter);
+ const target=group.find(r=>r.id===selected)||group[0];
+ selected=target?.id||'';
+ const list=byId('cases');
+ list.innerHTML=group.map(r=>{
+  const kind=bucket(r,version);
+  return '<button class="pick" data-id="'+r.id+'" aria-pressed="'+(r.id===selected)+'"><span><small>'+r.id+'</small>'+sourceLabel(r)+'</span><span class="tag '+kind+'">'+labels[kind]+'</span></button>';
+ }).join('')||'<p class="sub">当前分类下没有样本。</p>';
+ review(target);
+}
+function resetList(){
+ const hasDiff=scope().some(r=>bucket(r,version)==='diff');
+ filter=hasDiff?'diff':scope().some(r=>bucket(r,version)==='fail')?'fail':'all';
+ selected='';
+ drawList();
+}
+byId('lang').onchange=e=>{language=e.target.value;KPIs();resetList()};
+document.querySelectorAll('[data-version]').forEach(b=>b.onclick=()=>{
+ version=b.dataset.version;
+ if(filter!=='all'&&!scope().some(r=>bucket(r,version)===filter)){resetList();return}
+ drawList();
+});
+byId('filters').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ filter=b.dataset.filter;drawList();
+ byId('filters').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+};
+byId('cases').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ selected=b.dataset.id;
+ document.querySelectorAll('[data-id]').forEach(el=>el.setAttribute('aria-pressed',el===b));
+ review(sample.find(r=>r.id===selected));
+ if(window.innerWidth<=650)byId('review').scrollIntoView({block:'nearest'});
+};
+KPIs();resetList();
+</script>
+</html>

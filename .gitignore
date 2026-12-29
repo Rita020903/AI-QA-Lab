@@ -1,0 +1,17 @@
+.qalab/
+__pycache__/
+.venv/
+*.py[cod]
+*.sqlite*
+*.db
+*.csv
+*.log
+.env*
+.DS_Store
+
+/dist/
+*.db-*
+*.key
+*.pem
+.pytest_cache/
+.coverage

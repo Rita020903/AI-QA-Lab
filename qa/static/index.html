@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>AI QA Lab · 多语种图稿质检</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/language.css">
+    <script defer src="/en.js"></script>
+    <script defer src="/language.js"></script>
+    <script defer src="/app.js"></script>
+    <script defer src="/task.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame mast">
+        <div class="brand"><img alt="" width="30" height="30" src="/icon.svg" />AI QA Lab</div>
+        <nav id="nav" aria-label="工作区"></nav>
+        <div class="tools">
+        <div class="language-switch"></div>
+          <button data-op="guide" class="quiet">操作指南</button
+          ><button data-op="import" class="primary">＋ 导入</button>
+        </div>
+      </div>
+    </header>
+    <main class="frame">
+      <div class="head">
+        <div>
+          <div class="kicker" id="crumb">MULTILINGUAL QA</div>
+          <h1 id="title">评测总览</h1>
+        </div>
+        <div class="tools">
+          <span class="online" id="db">本机工作区</span><button data-op="refresh">刷新</button
+          ><button data-op="export">导出 CSV ↓</button>
+        </div>
+      </div>
+      <div id="filters"></div>
+      <div id="content">正在读取本机工作区…</div>
+      <footer>AI QA Lab　·　SQLite 本机存储　·　图稿由文字排版模拟　·　示例模型使用预设结果</footer>
+    </main>
+    <dialog id="sheet" aria-label="图稿与任务处理"></dialog>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
