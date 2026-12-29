@@ -43,13 +43,13 @@ function exportsDialog() {
  <small>文件包含两个模型版本，不受明细页搜索、状态和分页影响。请仅分享可公开的数据。</small>`,
   );
 }
-function retryDialog() {
-  const items = retryItems(),
+function retryDialog(lang = "") {
+  const items = retryItems(lang),
     model = s.model;
   const count = items.reduce((total, i) => total + i.images.length, 0);
   present(
-    "批量补跑 " + model,
-    `<p>按顶部筛选范围，补跑 ${items.length} 单、${count} 张超时的模拟图稿。包含其他分页，仅更新该模型的超时结果。</p>
+    "批量补跑 " + model + (lang ? " · " + esc(data.languages[lang]) : ""),
+    `<p><strong>${lang ? "仅补跑所选语种" : "补跑全部筛选结果"}</strong> · ${items.length} 单 · ${count} 张</p>
  <div class="hint">${items.map((i) => esc(i.id) + " · " + i.images.map(esc).join("、") + " 号").join("<br>")}</div>
  <small>使用预设译文核对，不读取人审。每张图保留运行前的记录，版本冲突时整批回滚。</small>
  ${btn("confirmRetry", "确认补跑 " + count + " 张", "primary")}`,
@@ -60,6 +60,7 @@ function retryDialog() {
     try {
       const r = await request("retry", { model, items });
       modal.close();
+      if (lang) selectedIndex = -1;
       resetList();
       await loadData();
       window.scrollTo(0, 0);

@@ -2,11 +2,11 @@
 
 **[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
-Compare model and human judgments on the same revision of each sign. Reviewers can retry missing results, resolve appeals and check a submission before release.
+Decide whether to roll out a model across six languages. Pick a sign to compare the Chinese source with its translation, trace a disagreement to the exact revision, and retry a single language. Follow disputed signs through appeal and acceptance.
 
-[![AI QA Lab shows 89.7% agreement for model B, a gap in Spanish coverage and a decision matrix for 29 paired signs.](docs/screenshots/demo-en.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=en)
+[![Six language rows show the eight Spanish timeouts beside a bilingual sign. Select a sign to inspect its translation or retry just that language.](docs/screenshots/demo-en.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=en)
 
-**Would you release model B in all six languages?** In this sample, it matched reviewers on 26 of 29 signs. Select **Check first gap** to see why all eight Spanish signs were excluded.
+**Would you release model B with 89.7% agreement?** B matched reviewers on 26 of 29 paired signs. All eight Spanish signs timed out. Select **ES** and **Retry B · 8 signs** to see why two of them still cannot count.
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Use the local app for a persistent review history and HTTP access.
 
@@ -54,7 +54,7 @@ The initial workspace has 36 fictional tasks with 72 localized signs in English,
 
 - **EN-01**. Open **Guide** and select this case. The candidate rejected a correct instruction to turn left. Submit an appeal with evidence, uphold it and inspect both signs before submitting for acceptance. A successful appeal leaves the model rejection and independent human judgment intact.
 - **EN-02**. A translation substituted the ticket office for the information desk. Apply the example correction, replay both models and review the new revision. The previous judgments stay in history. Compare intake and current results in **Overview**.
-- **Spanish**. Select **Spanish**, then retry B's eight timed-out examples. Only six have a comparable human assessment. Fill gaps in **Alignment**. A missing denominator displays as a dash.
+- **Spanish**. Select **ES** in Language coverage and retry B. Six of eight signs have a human judgment on the same revision. Use **Inspect sign** for a missing review or **All signs** to open Spanish in Alignment. Use the arrow keys on a cell to move between signs and languages.
 
 Q means approved, UQ rejected and MR referred to a human. Only independent binary judgments on the same image revision are paired. Over-rejection is measured among paired model rejections. Missed defects are measured among paired model approvals. A/B comparisons use the intersection of both paired sets. Historical appeal and acceptance rates count completed decisions separately.
 

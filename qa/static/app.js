@@ -6,7 +6,7 @@ const esc = (s) =>
     (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch],
   );
 const pages = {
-  overview: ["评测总览", "01　/　OVERVIEW"],
+  overview: ["上线评审", "MULTILINGUAL QA"],
   inspect: ["图稿质检", "02　/　INSPECTION"],
   align: ["人机对齐", "03　/　ALIGNMENT"],
   appeals: ["申诉仲裁", "04　/　APPEALS"],
@@ -213,44 +213,136 @@ function snapshot() {
   return `<details class="card" open><summary>入库与当前 · ${s.model}　${data.changed} 单有操作，${data.revised} 张图稿已换版</summary>${table(["快照", "独立返回", "人机一致", "误杀", "漏放"], rows)}
  <p class="sub">按当前任务范围分别读取入库与最新版本。补跑、补判、换稿都会改变统计，差值不能直接归因于模型升级。</p></details>`;
 }
-function retryItems() {
+function retryItems(lang = "") {
   return data.tasks
-    .filter((t) => t.retries[s.model].length)
+    .filter((t) => (!lang || t.lang === lang) && t.retries[s.model].length)
     .map((t) => ({ id: t.id, rev: t.rev, images: t.retries[s.model] }));
 }
 function retryButton() {
   const n = retryItems().reduce((total, row) => total + row.images.length, 0);
   return n ? btn("retry", "批量补跑 " + s.model + " · " + n + " 张", "") : "";
 }
-function notice() {
-  const m = summary.models[s.model],
-    gaps = summary.languages.filter((g) => !g.models[s.model].paired);
-  let title,
-    description,
-    op = "stat",
-    key = "unpaired",
-    cta = "查看未配对图稿";
-  if (gaps.length) {
-    const names = gaps.map((g) => data.languages[g.name]).join("、");
-    title = esc(names) + "缺少可比较结果";
-    description =
-      "当前一致率只代表已配对图稿，无法说明缺失语种的质量。先检查 " +
-      esc(data.languages[gaps[0].name]) +
-      " 的模型返回与人审记录。";
-    op = "gap";
-    key = gaps[0].name;
-    cta = "查看首个缺口";
-  } else if (m.paired !== summary.total) {
-    title = "有 " + (summary.total - m.paired) + " 张图稿暂未配对";
-    description = "超时、转人工、缺少同版人审等情况会影响比较范围。建议先检查排除原因。";
-  } else {
-    title = "已完成同版配对";
-    description = "检查误杀与漏放图稿，再决定是否调整质检规则。";
-    key = "error";
-    cta = "查看分歧";
-  }
-  return `<section class="banner"><div><h3>${title}</h3><p>${description}</p></div><div class="tools">${retryButton()}${btn(op, cta + "　→", "", key)}</div></section>`;
+// The language preview is independent of the workspace filters. Only the
+// explicit drill-down narrows the whole sample or changes CSV exports.
+let coverage = [], selectedLanguage = "", selectedIndex = 0;
+const signal = {
+  agree: ["✓", "一致"],
+  different: ["×", "分歧"],
+  timeout: ["!", "超时"],
+  other: ["–", "其他未配对"],
+};
+function resultKind(code) {
+  if (code === "timeout") return "timeout";
+  if (code === "QQ" || code === "UQUQ") return "agree";
+  return pairs.includes(code) ? "different" : "other";
 }
+function prepareCoverage() {
+  const groups = new Map(summary.languages.map((g) => [g.name, []]));
+  for (const task of data.tasks) {
+    for (const image of task.images) {
+      groups.get(task.lang).push({ task, image, kind: resultKind(image.codes[s.model]) });
+    }
+  }
+  coverage = summary.languages.map((g) => ({
+    lang: g.name,
+    signs: groups.get(g.name),
+    model: g.models[s.model],
+  }));
+  if (!coverage.some((row) => row.lang === selectedLanguage)) {
+    const focus = coverage.find((row) => !row.model.paired) ||
+      coverage.find((row) => row.model.counts.timeout) ||
+      coverage.find((row) => row.model.overkill + row.model.leakage) || coverage[0];
+    selectedLanguage = focus.lang;
+    selectedIndex = -1;
+  }
+}
+function coveragePanel() {
+  const active = coverage.find((row) => row.lang === selectedLanguage);
+  const size = Math.min(8, Math.max(...coverage.map((row) => row.signs.length)));
+  const paired = coverage.filter((row) => row.model.paired).length;
+  // Prefer a missing result or disagreement when entering a new language.
+  if (!active.signs[selectedIndex]) {
+    selectedIndex = Math.max(0, active.signs.findIndex((item) => item.kind !== "agree"));
+  }
+  const rows = coverage.map(({ lang, signs, model }) => {
+    const chosen = lang === selectedLanguage;
+    const start = chosen ? Math.floor(selectedIndex / size) * size : 0;
+    const tiles = signs.slice(start, start + size).map(({ task, image, kind }, i) => {
+      const index = start + i;
+      const current = chosen && selectedIndex === index;
+      const title = esc([lang.toUpperCase(), task.id + " / " + image.id, data.results[image.codes[s.model]]].join(" · "));
+      return btn("tile", signal[kind][0], "tile " + kind, lang,
+        `data-index="${index}" tabindex="${current ? 0 : -1}" aria-pressed="${current}" aria-label="${title}" title="${title}"`);
+    });
+    return `<div class="language-line${chosen ? " selected" : ""}">
+      ${btn("preview", `<b>${esc(lang.toUpperCase())}</b><span>${esc(data.languages[lang])}</span>`, "language-name", lang,
+        `aria-pressed="${chosen}" aria-controls="sign-preview"`)}
+      <div class="tiles" style="--slots:${size}">${tiles.join("")}</div>
+      <span class="pair-count">${frac(model.paired, signs.length)}</span>
+    </div>`;
+  });
+  const legend = Object.entries(signal).map(([cls, [mark, label]]) =>
+    `<span><i aria-hidden="true" class="${cls}">${mark}</i>${label}</span>`).join("");
+  return `<section class="release" aria-label="上线评审">
+    <div class="coverage">
+      <div class="bar"><h2>语种覆盖</h2><span class="coverage-count"><b>${frac(paired, coverage.length)}</b> <span>语种有可比样本</span></span></div>
+      <div class="coverage-key"><span>语种</span><span>${coverage.some((row) => row.signs.length > size) ? "每页最多八张" : "每格一张图稿"} · ${s.model}</span><span>配对 / 总数</span></div>
+      ${rows.join("")}
+      <div class="legend">${legend}</div>
+    </div>
+    ${signPreview(active)}
+  </section>`;
+}
+function signPreview({ lang, signs, model }) {
+  const { task, image } = signs[selectedIndex];
+  const pending = retryItems(lang).reduce((sum, item) => sum + item.images.length, 0);
+  const missing = signs.length - model.paired;
+  const title = model.counts.timeout
+    ? tag("运行超时 · " + model.counts.timeout, "bad")
+    : missing ? tag("未配对 · " + missing, "warn") : tag("已配对 · " + model.paired, "good");
+  const open = btn("open", "核对图稿", pending ? "" : "primary", task.id, `data-image="${esc(image.id)}"`);
+  const retry = pending ? btn("retryLanguage", "补跑 " + s.model + " · " + pending + " 张", "primary", lang) : "";
+  return `<div id="sign-preview">
+    <div class="bar"><h2>${esc(data.languages[lang])}</h2>${title}
+      <div class="sign-nav">${btn("step", "‹", "", "-1", 'aria-label="上一张图稿"')}<span>${frac(selectedIndex + 1, signs.length)}</span>${btn("step", "›", "", "1", 'aria-label="下一张图稿"')}</div>
+    </div>
+    <div class="sample" aria-live="polite" aria-atomic="true">
+      <div class="bar"><strong translate="no">${esc(task.id)} / ${esc(image.id)} · v${image.version}</strong>
+        <span>${esc(data.results[image.codes[s.model]])}</span></div>
+      <div class="translation"><b>ZH</b><p lang="zh-CN" translate="no" dir="auto">${esc(image.source)}</p></div>
+      <div class="translation"><b>${esc(lang.toUpperCase())}</b><p lang="${esc(lang)}" dir="auto" ${image.target ? 'translate="no"' : ""}>${esc(image.target || "缺少成稿")}</p></div>
+    </div>
+    <div class="bar sample-actions">${link("languageSigns", "全部图稿 →", lang)}<div class="tools">${open}${retry}</div></div>
+  </div>`;
+}
+function previewLanguage(lang, index, focus) {
+  selectedLanguage = lang;
+  selectedIndex = index;
+  $("coverage").innerHTML = coveragePanel();
+  const selected = $("coverage").querySelector(focus);
+  selected?.focus({ preventScroll: true });
+  selected?.scrollIntoView({ block: "nearest" });
+}
+function moveSign(delta, focus) {
+  const n = coverage.find((row) => row.lang === selectedLanguage).signs.length;
+  previewLanguage(selectedLanguage, (selectedIndex + delta + n) % n, focus);
+}
+// Only the selected sign is a tab stop. The arrow keys stay within the sample.
+document.addEventListener("keydown", (event) => {
+  if (event.target.dataset?.op !== "tile" || event.altKey || event.metaKey || event.ctrlKey) return;
+  const focus = '.tile[aria-pressed="true"]';
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    moveSign(event.key === "ArrowLeft" ? -1 : 1, focus);
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const current = coverage.findIndex((row) => row.lang === selectedLanguage);
+    const delta = event.key === "ArrowDown" ? 1 : -1;
+    const next = coverage[(current + delta + coverage.length) % coverage.length];
+    previewLanguage(next.lang, Math.min(selectedIndex, next.signs.length - 1), focus);
+  }
+});
+
 function exceptions() {
   const counts = summary.models[s.model].counts;
   return `<section class="card"><div class="bar"><h2>未配对原因</h2><div class="tools"><small>逐图归入一个首要原因</small>${retryButton()}</div></div><div class="chips">${Object.keys(
@@ -474,7 +566,7 @@ function render() {
   $("title").textContent = pages[p][0];
   $("db").textContent = data.demos.length ? "本机 · 含模拟数据" : "本机工作区";
   $("nav").innerHTML = Object.entries(pages)
-    .map(([k, v]) => btn("go", navLabel(k, v[0]), "", k, `aria-current="${k === p}"`))
+    .map(([k, v]) => btn("go", navLabel(k, k === "overview" ? "评测总览" : v[0]), "", k, `aria-current="${k === p}"`))
     .join("");
   $("filters").innerHTML =
     tabs("scope", s.scope, data.scopes, "scope") +
@@ -484,15 +576,15 @@ function render() {
     `<div class="tools"><small>${summary.tasks} 单 · ${summary.total} 张</small>${stats ? tabs("model", s.model, { A: "A 基准", B: "B 候选" }) : tag("交付依据 · B")}</div>`;
   const empty = `<div class="card empty">当前范围没有任务。请切换抽样范围、清空筛选或导入 CSV。<div>${btn("import", "导入任务", "link")}</div></div>`;
   let body = "";
-  if (stats) {
-    body =
-      metrics() +
-      (p === "overview" ? notice() : "") +
-      '<div class="grid">' +
-      matrix() +
-      common() +
-      "</div>" +
-      (p === "overview" ? snapshot() + grouped() : exceptions() + list());
+  if (p === "overview" && summary.tasks) {
+    prepareCoverage();
+    body = '<div id="coverage">' + coveragePanel() + '</div>' +
+      '<div class="grid">' + common() + matrix() + '</div>' +
+      '<div class="bar"><h2>模型指标 · ' + s.model + '</h2><div class="tools">' +
+      retryButton() + link("stat", "查看未配对图稿", "unpaired") + link("stat", "查看分歧", "error") +
+      '</div></div>' + metrics() + snapshot() + grouped();
+  } else if (p === "align") {
+    body = metrics() + '<div class="grid">' + matrix() + common() + '</div>' + exceptions() + list();
   } else {
     const note =
       p === "appeals"
@@ -527,6 +619,7 @@ document.addEventListener("input", (event) => {
 document.addEventListener("change", (event) => {
   const t = event.target;
   if (t.dataset.filter) {
+    selectedLanguage = "";
     s[t.dataset.filter] = t.value;
     resetList();
     loadData();
@@ -553,11 +646,13 @@ document.addEventListener("click", async (event) => {
       render();
       break;
     case "scope":
+      selectedLanguage = "";
       Object.assign(s, { scope: k, lang: "", batch: "" });
       resetList();
       await loadData();
       break;
     case "reset":
+      selectedLanguage = "";
       Object.assign(s, { lang: "", batch: "" });
       resetList();
       await loadData();
@@ -575,11 +670,27 @@ document.addEventListener("click", async (event) => {
       s.group = k;
       render();
       break;
+    case "preview":
+    case "tile": {
+      const isTile = b.dataset.op === "tile";
+      previewLanguage(k, isTile ? Number(b.dataset.index) : -1,
+        isTile ? '.tile[aria-pressed="true"]' : '.language-name[aria-pressed="true"]');
+      if (event.detail && window.matchMedia("(max-width: 875px)").matches) {
+        $("sign-preview").scrollIntoView({ block: "nearest" });
+      }
+      break;
+    }
+    case "step":
+      moveSign(Number(k), '[data-op="step"][data-key="' + k + '"]');
+      break;
+    case "retryLanguage":
+      retryDialog(k);
+      break;
     case "drill":
-    case "gap":
-      s[b.dataset.op === "gap" || s.group === "languages" ? "lang" : "batch"] = k;
+    case "languageSigns":
+      s[b.dataset.op === "languageSigns" || s.group === "languages" ? "lang" : "batch"] = k;
       s.page = "align";
-      resetList(b.dataset.op === "gap" ? "unpaired" : "");
+      resetList();
       await loadData();
       focusRows();
       break;

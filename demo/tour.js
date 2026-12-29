@@ -6,37 +6,37 @@
       "title": "Can model B handle all six languages?",
       "steps": [
         [
-          "Compare the same signs",
-          "Find Agreement on shared signs. B matches reviewers on 26 of 29 signs. A matches on 23."
+          "Find the missing language",
+          "Select ES. All eight Spanish signs timed out. Choose a cell to compare the original and its translation."
         ],
         [
-          "Look for missing results",
-          "Choose Check first gap. All eight Spanish signs timed out. None contributed to B’s agreement rate."
+          "Compare the same signs",
+          "Check the shared sample below. B matched reviewers on 26 of 29 signs and A on 23. Neither score includes Spanish."
         ],
         [
           "Test the decision",
-          "Retry B on Spanish. Only six signs have human judgments. What else would you check before rollout?"
+          "Select Retry B for Spanish. Only six signs have a human judgment for this revision. Inspect a missing review."
         ]
       ],
-      "locate": "Locate the gap"
+      "locate": "Find Spanish"
     },
     "zh": {
       "title": "模型 B 能覆盖全部六个语种吗？",
       "steps": [
         [
-          "比较同一批图稿",
-          "看「共同样本一致率」。同样的 29 张图稿中，B 有 26 张与人审一致，A 有 23 张。"
+          "找到缺口",
+          "选择 ES。西班牙语 8 张图稿全部超时。点任意一格，对照中文原文和译文。"
         ],
         [
-          "找出未计入的样本",
-          "点「查看首个缺口」。西班牙语 8 张全部超时，一张也没计入 B 的一致率。"
+          "比较同一批图稿",
+          "下方 29 张共同样本中，B 有 26 张与人审一致，A 有 23 张。两者都未计入西班牙语。"
         ],
         [
           "判断能否上线",
-          "仅在西班牙语范围内补跑 B。只有 6 张可与人审配对。上线前还要补哪些证据？"
+          "在西班牙语点「补跑 B」。返回后只有 6 张可与同版人审配对，点「核对图稿」查看缺失的人审。"
         ]
       ],
-      "locate": "定位缺口"
+      "locate": "定位西班牙语"
     }
   };
   const tour = document.createElement("details");
@@ -76,7 +76,7 @@
   translate();
 
   locate.addEventListener("click", () => {
-    const target = document.querySelector("[data-op=\"gap\"]");
+    const target = document.querySelector('[data-op="preview"][data-key="es"]');
     if (!target) return;
     target.classList.add("demo-spotlight");
     target.addEventListener("blur", () => target.classList.remove("demo-spotlight"), { once: true });
