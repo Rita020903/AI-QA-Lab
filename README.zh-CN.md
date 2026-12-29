@@ -1,6 +1,6 @@
 # AI QA Lab · 多语种图稿质检
 
-**[在线体验](https://rita020903.github.io/AI-QA-Lab/?lang=zh)** · [一分钟导览](https://rita020903.github.io/AI-QA-Lab/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/AI-QA-Lab/portfolio/?lang=zh) · [下载源码](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
+**[在线体验](https://rita020903.github.io/AI-QA-Lab/?lang=zh)** · [一分钟导览](https://rita020903.github.io/AI-QA-Lab/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/Rita020903/?lang=zh) · [下载源码](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
 **人机一致率达到 89.7%，你会批准六个语种一起上线吗？** 在这组模拟评测中，候选版在共同样本上优于基准版，但西班牙语的请求全部超时。
 

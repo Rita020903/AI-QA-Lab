@@ -1,6 +1,6 @@
 # AI QA Lab
 
-**[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/AI-QA-Lab/portfolio/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
+**[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
 **The model agreed with reviewers 89.7% of the time. Would you release it in all six languages?** In this simulated review, the candidate beats the baseline on the signs they both assessed. Every Spanish request timed out.
 
