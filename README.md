@@ -6,13 +6,15 @@
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Use the local app for a persistent review history and HTTP access.
 
-## My role
+## Internship work and team outcome
 
-As an intern on a multilingual QA project, I ran evaluations, traced disagreements back to individual samples and checked which judgments counted in the dashboard. A reviewer could approve a revised translation while the model's rejection still referred to the original. Counting that pair would create a disagreement nobody had actually observed.
+**Team outcome.** The share of cases routed to manual processing fell by **about 20 percentage points**, measured consistently before and after the change. We tracked quality separately. For released work, we measured how often sampled items passed review. For model–reviewer agreement, we counted how often independent judgments on the same revision matched.
 
-For this public version, I designed a case around fictional public signs. Reviewers compare judgments on the same revision, investigate missing results and decide whether to accept a submission. All figures below come from the simulated workspace.
+**My contribution.** I reconciled counts for **about 117,000 cases across 11 languages**. I ran evaluations, checked which judgments belonged in each metric and traced disagreements back to individual images. During one review, selecting a specific failure reason opened every failed image. After the fix, I checked that both the case list and the CSV export included only images with the selected issue.
 
-## How the design evolved
+## How I rebuilt the workflow
+
+I designed the public demo around fictional signs. All results below come from the simulated workspace.
 
 1. **Find the gap.** My [first prototype](examples/prototype/) compared 17 signs. It showed how omitting timeouts could make agreement look reassuring. A reviewer could spot the gap, but couldn't retry the affected signs.
 2. **Check what changed.** In the current app, reviewers can retry a language, revise one sign and compare the original and current results. Editing a translation triggers a fresh review. Both earlier judgments remain in [the revision history](qa/store.py).
