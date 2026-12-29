@@ -173,6 +173,45 @@ function common() {
  <div class="bar"><div class="stack">${link("stat", "B 改善 " + c.gain + " 张", "gain")}${link("stat", "B 退步 " + c.loss + " 张", "loss")}</div>${link("stat", "查看共同样本 →", "common")}</div>
  <small class="sub">只比较两版都能与同一份人审配对的图稿。</small></section>`;
 }
+const advice = { hold: "暂缓全量上线", sample: "扩大抽检", pilot: "分语种试点" };
+
+function decisionSummary(review) {
+  const c = review.common;
+  return `<span>同版交集</span>　A ${c.a}/${c.n}　B ${c.b}/${c.n} · ${pct(c.b,c.n)}
+    · <span>退步图稿</span> ${c.loss} · <span>漏放</span> ${review.leaks}`;
+}
+
+function decisionPanel() {
+  const r = data.release;
+  const risks = Object.entries(r.by_language).filter(([, c]) => c.loss);
+  const needsReview = Object.entries(r.missing).filter(([, n]) => n)
+    .map(([lang, n]) => esc(lang.toUpperCase()) + " × " + n).join(" · ");
+  const losses = r.losses.slice(0, 4).map(ref =>
+    btn("open", esc(ref.id + " / " + ref.image) + " · " + esc(data.results[ref.code]) + " ↗", "link",
+      ref.id, `data-image="${esc(ref.image)}"`)).join(" ");
+  const history = data.decisions.map(note => {
+    const ev = note.evidence;
+    return `<article class="event"><strong>${advice[note.decision]} ${esc(note.pilot.toUpperCase())}</strong>
+      <small>${esc(new Date(note.at).toLocaleString())} · <span>${note.outdated ? "此后样本记录有变化" : "与当前版本一致"}</span></small>
+      <p translate="no">${esc(note.reason)}</p>
+      <small>${decisionSummary(ev)}</small>
+      <small translate="no">${ev.losses.map(i => esc(i.id + "/" + i.image + " v" + i.version)).join(" · ")}</small></article>`;
+  }).join("");
+  return `<section class="card decision" id="decision" tabindex="-1">
+    <div class="bar"><h2>模型 B 发布决策</h2>
+    <div class="tools">${data.decisions.length ? tag(advice[data.decisions[0].decision], data.decisions[0].outdated ? "warn" : "violet") : ""}
+    ${btn("decide", "记录决策", "primary")}</div></div>
+    <div class="decision-body"><div><strong>${decisionSummary(r)}</strong>
+      ${summary.common.n !== data.initial.common.n ? `<p class="scope-shift"><span>样本交集有变化</span> · ${data.initial.common.n} → ${r.common.n} <span>不能由此判定模型提升。</span></p>` : ""}
+      ${r.empty.length ? `<p><span>暂无共同样本</span> · ${esc(r.empty.join(", ").toUpperCase())}</p>` : ""}
+      ${needsReview ? `<p><span>缺同版人审</span> · ${needsReview}</p>` : ""}</div>
+      <div>${risks.map(([lang,c]) => `<strong>${esc(lang.toUpperCase())} · A ${c.a}/${c.n} → B ${c.b}/${c.n}</strong>`).join(" ")}
+      ${losses ? `<div class="stack">${losses} ${r.losses.length>4 ? link("stat","查看全部退步","loss") : ""}</div>` : ""}
+      <small>先核查退步和未配对图稿。小样本无法代表整个语种。</small></div></div>
+    ${history ? `<details><summary><span>本范围的决策记录</span> · ${data.decisions.length}
+      ${data.decisions[0].outdated ? "<span>此后样本记录有变化</span>" : ""}</summary>${history}</details>` : ""}
+  </section>`;
+}
 function grouped() {
   const lang = s.group === "languages";
   const rows = summary[s.group].map((g) => {
@@ -224,7 +263,8 @@ function retryButton() {
 }
 // The language preview is independent of the workspace filters. Only the
 // explicit drill-down narrows the whole sample or changes CSV exports.
-let coverage = [], selectedLanguage = "", selectedIndex = 0;
+const resumeSpanish = $("demo-setup") && new URLSearchParams(location.search).get("scenario") === "es-retry";
+let coverage = [], selectedLanguage = resumeSpanish ? "es" : "", selectedIndex = -1;
 const signal = {
   agree: ["✓", "一致"],
   different: ["×", "分歧"],
@@ -579,7 +619,7 @@ function render() {
   if (p === "overview" && summary.tasks) {
     prepareCoverage();
     body = '<div id="coverage">' + coveragePanel() + '</div>' +
-      '<div class="grid">' + common() + matrix() + '</div>' +
+      decisionPanel() + '<div class="grid">' + common() + matrix() + '</div>' +
       '<div class="bar"><h2>模型指标 · ' + s.model + '</h2><div class="tools">' +
       retryButton() + link("stat", "查看未配对图稿", "unpaired") + link("stat", "查看分歧", "error") +
       '</div></div>' + metrics() + snapshot() + grouped();
@@ -596,6 +636,12 @@ function render() {
   }
   $("content").innerHTML = summary.tasks ? body : empty;
   if ($("rows")) rows();
+  if ($("demo-tour")) {
+    const visible = p === "overview" && s.scope === "weekly" && !s.lang && !s.batch && s.model === "B";
+    window.dispatchEvent(new CustomEvent("qa-overview", {detail: {
+      visible, retry: visible && retryItems("es").length > 0,
+    }}));
+  }
 }
 function resetList(key = "") {
   Object.assign(s, { n: 0, q: "", tab: key });
@@ -682,6 +728,9 @@ document.addEventListener("click", async (event) => {
     }
     case "step":
       moveSign(Number(k), '[data-op="step"][data-key="' + k + '"]');
+      break;
+    case "decide":
+      decisionForm();
       break;
     case "retryLanguage":
       retryDialog(k);

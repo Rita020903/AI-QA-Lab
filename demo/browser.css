@@ -139,7 +139,7 @@
   #demo-tour > summary span:first-child { font-size: 13px }
 }
 /* The tour points at the sample in the overview, without changing selection. */
-body:not(:has([data-op="preview"][data-key="es"])) #demo-tour button { display: none }
+
 #demo-label { color: #c2d3e5; font-size: 12px; text-align: center }
 #demo-loading :focus-visible { outline-color: var(--aqua) }
 #demo-tour { margin: 0; border: 0; border-bottom: 1px solid var(--line); background: transparent; border-radius: 0 }
@@ -150,4 +150,21 @@ body:not(:has([data-op="preview"][data-key="es"])) #demo-tour button { display: 
 @media (max-width: 740px) {
   #demo-tour + .head { margin: 14px 0 }
   .mast #demo-label { text-align: left }
+}
+
+#demo-tour[hidden], #demo-tour li[hidden], #demo-tour button[hidden] { display:none }
+#demo-tour li::before { content: attr(data-step) }
+#demo-tour ol { grid-template-columns: minmax(0,1fr); padding: 10px 16px }
+#demo-tour li { grid-template-columns: auto minmax(0,1fr) auto; align-items: center }
+#demo-tour li > strong, #demo-tour li > span { grid-column: 2/-1 }
+#demo-tour li > button { grid-row: 3; min-width: 0 }
+#demo-tour li .show-guide { grid-column: 3; color: var(--dim); font-size: 12px }
+@media(min-width:900px) {
+  #demo-tour ol:not(:has(> li[hidden])) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #demo-tour ol:has(> li[hidden]) li { grid-template-columns:auto auto minmax(0,1fr) auto auto }
+  #demo-tour ol:has(> li[hidden]) li > * { grid-column:auto; grid-row:auto }
+}
+@media(max-width:360px) {
+  #demo-tour li > button { grid-row:auto }
+  #demo-tour li .show-guide { grid-column:2/-1 }
 }

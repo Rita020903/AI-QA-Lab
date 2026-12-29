@@ -24,7 +24,7 @@ async function start(config) {
   for (const [name, content] of await sources) python.FS.writeFile(root + "/" + name, content);
   python.runPython("from demo.dispatch import initialize, dispatch");
   const initialize = python.globals.get("initialize");
-  try { initialize(config.pkg); } finally { initialize.destroy(); }
+  try { initialize(config.pkg, config.scenario || ""); } finally { initialize.destroy(); }
   run = python.globals.get("dispatch");
   step("ready");
 }

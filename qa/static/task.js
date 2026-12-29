@@ -63,7 +63,8 @@ function retryDialog(lang = "") {
       if (lang) selectedIndex = -1;
       resetList();
       await loadData();
-      window.scrollTo(0, 0);
+      if (model === "B" && $("decision")) $("decision").scrollIntoView({block: "center"});
+      else window.scrollTo(0, 0);
       flash("已补跑 " + r.tasks + " 单，共 " + r.images + " 张。");
     } catch (err) {
       if ($("modalError")) $("modalError").textContent = err.message;
@@ -357,3 +358,49 @@ document.addEventListener("click", async (event) => {
       break;
   }
 });
+
+function decisionForm() {
+  const filters = data.release_filters;
+  const previous = data.decisions[0]?.id || 0;
+  const revisions = Object.fromEntries(data.tasks.map(t => [t.id, t.rev]));
+  const pilotOptions = data.release.pilots.map(lang =>
+    `<option value="${esc(lang)}">${esc(data.languages[lang])}</option>`).join("");
+  present("模型 B 发布决策", `<p>${esc(data.scopes[filters.scope])} · ${esc(data.languages[filters.lang] || "全部语种")} · ${esc(filters.batch || "全部批次")}</p>
+    <div class="hint">${decisionSummary(data.release)}</div>
+    <label>评审建议<select id="advice">${Object.entries(advice).map(([key, title]) =>
+      `<option value="${key}" ${key === "pilot" && !pilotOptions ? "disabled" : ""}>${title}</option>`).join("")}</select></label>
+    <div id="pilotBox" hidden><label>试点语种<select id="pilot">${pilotOptions}</select></label>
+      <small>只列出有共同样本、未出现退步或漏放的语种。未配对图稿仍需复核。</small></div>
+    <label>决策依据和下一步<textarea id="reason" rows="3" maxlength="500" required
+      placeholder="说明哪些图稿影响了判断，还需要谁补充什么证据。"></textarea></label>
+    <small>仅保存本次建议与指标快照，不会发布模型或改变图稿判定。</small>
+    <button class="primary" id="saveAdvice">保存决策</button>`);
+  $("advice").onchange = () => { $("pilotBox").hidden = $("advice").value !== "pilot"; };
+  $("saveAdvice").onclick = async event => {
+    const button = event.currentTarget, decision = $("advice").value;
+    if (!$("reason").value.trim()) {
+      $("modalError").textContent = "请填写 1–500 字的有效文本。";
+      $("reason").focus();
+      return;
+    }
+    button.disabled = true;
+    try {
+      await request("decisions", {
+        filters, revisions, previous, decision, reason: $("reason").value,
+        pilot: decision === "pilot" ? $("pilot").value : "",
+      });
+      if (button.isConnected && modal.open) modal.close();
+      await loadData();
+      const history = $("decision")?.querySelector("details");
+      if (history) {
+        history.open = true;
+        history.scrollIntoView({block:"nearest"});
+      }
+      flash("已保存决策与评测快照。");
+    } catch (err) {
+      if (button.isConnected) $("modalError").textContent = err.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}

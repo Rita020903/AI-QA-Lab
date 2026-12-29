@@ -8,6 +8,8 @@ Decide whether to roll out a model across six languages. Pick a sign to compare 
 
 **Would you release model B with 89.7% agreement?** B matched reviewers on 26 of 29 paired signs. All eight Spanish signs timed out. Select **ES** and **Retry B · 8 signs** to see why two of them still cannot count.
 
+**[Resume after retrying Spanish](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1&scenario=es-retry)** and inspect **EN-02**. B agrees on 32 of 35 matched signs, yet on the same five English signs A matched four and B matched three. Record a hold, a larger sample or a one-language pilot in **Model B release decision**. Your reasoning and counts stay tied to the revisions you saw. [Run the regression checks](tests/test_release.py).
+
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Use the local app for a persistent review history and HTTP access.
 
 ## Internship work and team outcome

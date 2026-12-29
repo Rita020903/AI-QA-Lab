@@ -124,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         self.error(404, "没有这个入口。")
 
     def post(self, path):
-        if path not in ("/api/act", "/api/import", "/api/retry"):
+        if path not in ("/api/act", "/api/import", "/api/retry", "/api/decisions"):
             return self.error(404, "没有这个入口。")
         if (
             self.headers.get_all("X-QA") != ["1"]
@@ -148,6 +148,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.error(400, "请求体不完整。")
         data = decode_payload(raw)
         store = self.server.store
+        if path == "/api/decisions":
+            return self.reply(201, store.record_decision(data))
         if path == "/api/import":
             return self.reply(201, store.ingest(data.get("csv")))
         if path == "/api/retry":

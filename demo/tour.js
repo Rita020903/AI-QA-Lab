@@ -1,42 +1,42 @@
-/* The guide only moves focus. Each change to the sample workspace is a user action. */
+/* The guide navigates the current workspace. Only the worker seeds a requested preset. */
 (() => {
   "use strict";
   const copy = {
     "en": {
-      "title": "Can model B handle all six languages?",
+      "title": "Would you release B across all six languages?",
       "steps": [
         [
           "Find the missing language",
-          "Select ES. All eight Spanish signs timed out. Choose a cell to compare the original and its translation."
+          "All eight Spanish signs timed out. The 26/29 agreement count excludes Spanish. Review the missing signs."
         ],
         [
-          "Compare the same signs",
-          "Check the shared sample below. B matched reviewers on 26 of 29 signs and A on 23. Neither score includes Spanish."
+          "Retry Spanish",
+          "Confirm the retry for B. Eight results return, but two signs still lack a review of the same revision."
         ],
         [
           "Test the decision",
-          "Select Retry B for Spanish. Only six signs have a human judgment for this revision. Inspect a missing review."
+          "Compare English on the same five signs. Check EN-02 and record your recommendation with the evidence."
         ]
       ],
-      "locate": "Find Spanish"
+      "actions": ["Find Spanish ↓", "Review retry →", "Review decision ↓"]
     },
     "zh": {
-      "title": "模型 B 能覆盖全部六个语种吗？",
+      "title": "六个语种可以一起上线吗？",
       "steps": [
         [
           "找到缺口",
-          "选择 ES。西班牙语 8 张图稿全部超时。点任意一格，对照中文原文和译文。"
+          "西语 8 张全部超时。一致率 26/29 没有计入西语。查看超时图稿。"
         ],
         [
-          "比较同一批图稿",
-          "下方 29 张共同样本中，B 有 26 张与人审一致，A 有 23 张。两者都未计入西班牙语。"
+          "补跑西班牙语",
+          "确认补跑 B。8 张都有了结果，但其中 2 张仍缺同版人审。"
         ],
         [
           "判断能否上线",
-          "在西班牙语点「补跑 B」。返回后只有 6 张可与同版人审配对，点「核对图稿」查看缺失的人审。"
+          "在同一组 5 张英语图稿上比较 A 和 B。打开 EN-02 核对漏放，再记录你的决策依据。"
         ]
       ],
-      "locate": "定位西班牙语"
+      "actions": ["查看西语 ↓", "查看补跑范围 →", "查看决策依据 ↓"]
     }
   };
   const tour = document.createElement("details");
@@ -54,33 +54,64 @@
     item.append(document.createElement("strong"), document.createElement("span"));
     steps.append(item);
   }
-  const locate = document.createElement("button");
-  locate.type = "button";
-  steps.firstElementChild.append(locate);
+
+  const actions = Array.from(steps.children, (item, i) => {
+    const action = document.createElement("button");
+    action.type = "button";
+    action.onclick = () => {
+      if (i === 1) {
+        document.querySelector('[data-op="preview"][data-key="es"]')?.click();
+        document.querySelector('[data-op="retryLanguage"][data-key="es"]')?.click();
+        return;
+      }
+      const target = document.querySelector(i === 0 ? '[data-op="preview"][data-key="es"]' : '#decision');
+      if (!target) return;
+      if (i === 0) target.click();
+      const active = i === 0 ? document.querySelector('[data-op="preview"][data-key="es"]') : target;
+      active.focus({preventScroll:true});
+      active.scrollIntoView({block:"center"});
+      if (i === 0) setStep(1);
+    };
+    item.append(action);
+    return action;
+  });
+  let step = 0, expanded = false;
+  const toggleAll = document.createElement("button");
+  toggleAll.type = "button";
+  toggleAll.className = "show-guide";
+  toggleAll.onclick = () => { expanded = !expanded; translate(); };
   tour.append(summary, steps);
   document.querySelector("main").prepend(tour);
 
+  function setStep(next) {
+    step = next;
+    translate();
+  }
   function translate() {
     const english = window.Lang?.en !== false;
     const content = english ? copy.en : copy.zh;
-    label.textContent = english ? "60-second tour" : "60 秒上手";
+    label.textContent = (english ? "60-second tour" : "60 秒上手") + " · " + (step + 1) + "/3";
     title.textContent = content.title;
     Array.from(steps.children).forEach((item, i) => {
       const [heading, instruction] = content.steps[i];
       item.children[0].textContent = heading;
       item.children[1].textContent = instruction;
+      item.hidden = !expanded && i !== step;
+      item.dataset.step = "0" + (i+1);
+      actions[i].textContent = content.actions[i];
+      actions[i].hidden = i === 1 && step === 2;
     });
-    locate.textContent = content.locate + " ↓";
+    steps.children[expanded ? 2 : step].append(toggleAll);
+    toggleAll.textContent = expanded ? (english ? "Current step" : "只看当前步骤") : (english ? "Show all steps" : "查看全部步骤");
+    toggleAll.setAttribute("aria-expanded", String(expanded));
   }
+  window.addEventListener("qa-overview", ({detail}) => {
+    tour.hidden = !detail.visible;
+    if (detail.visible) setStep(detail.retry ? (step === 2 ? 0 : step) : 2);
+  });
+  document.addEventListener("click", event => {
+    if (step === 0 && event.target.closest('[data-op="preview"][data-key="es"],[data-op="tile"][data-key="es"]')) setStep(1);
+  });
   window.addEventListener("langchange", translate);
   translate();
-
-  locate.addEventListener("click", () => {
-    const target = document.querySelector('[data-op="preview"][data-key="es"]');
-    if (!target) return;
-    target.classList.add("demo-spotlight");
-    target.addEventListener("blur", () => target.classList.remove("demo-spotlight"), { once: true });
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "center", inline: "nearest" });
-  });
 })();

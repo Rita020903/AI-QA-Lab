@@ -23,7 +23,19 @@ PACKAGE = "qa"
 REQUIRE_ADAPTER = False
 
 
-def initialize(package):
+def prepare_scenario(store, scenario):
+    """Resume only the anonymous Spanish exercise in a fresh browser workspace."""
+    if scenario != "es-retry":
+        return 0
+    view = store.comparison({"scope":"weekly", "lang":"es"})
+    items = [dict(id=t["id"], rev=t["rev"], images=t["retries"]["B"])
+             for t in view["tasks"] if t["id"] in view["demos"] and t["retries"]["B"]]
+    if not items:
+        return 0
+    return store.retry({"model":"B", "items":items})["images"]
+
+
+def initialize(package, scenario=""):
     """Initialize once in this worker, after unpacking the app in its cwd."""
     global _request, _adapter
 
@@ -42,6 +54,7 @@ def initialize(package):
         preview_lock=BoundedSemaphore(1),
         request_header="X-" + package,
     )
+    prepare_scenario(app.store, scenario)
     if "configure" in hooks:
         hooks["configure"](app)
 

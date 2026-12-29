@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import service
+from . import release, service
 
 
 class Conflict(ValueError):
@@ -50,6 +50,16 @@ class Store:
                     snapshot TEXT NOT NULL,
                     PRIMARY KEY (id, rev)
                 )""")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS release_notes (
+                    id INTEGER PRIMARY KEY,
+                    scope TEXT NOT NULL,
+                    at TEXT NOT NULL,
+                    revisions TEXT NOT NULL,
+                    note TEXT NOT NULL,
+                    evidence TEXT NOT NULL
+                )""")
+            db.execute("CREATE INDEX IF NOT EXISTS note_scope ON release_notes(scope, id)")
             # Mark even an explicitly empty workspace as initialized. Reopening
             # it without the flag must not mix sample tasks into personal data.
             db.execute("CREATE TABLE IF NOT EXISTS metadata (name TEXT PRIMARY KEY)")
@@ -130,7 +140,46 @@ class Store:
             for before, after in rows:
                 initial.append(json.loads(before))
                 current.append(json.loads(after))
-        return service.comparison(initial, current, query)
+            result = service.comparison(initial, current, query)
+            result["release"] = release.evidence(result)
+            selected = release.filters(query)
+            result["release_filters"] = selected
+            head = pack({t["id"]:t["rev"] for t in result["tasks"]}, canonical=True)
+            result["decisions"] = [
+                dict(id=key, at=at, outdated=versions != head, evidence=json.loads(evidence), **json.loads(note))
+                for key, at, versions, note, evidence in db.execute(
+                    "SELECT id,at,revisions,note,evidence FROM release_notes WHERE scope=? ORDER BY id DESC LIMIT 20",
+                    (pack(selected, canonical=True),)
+                )
+            ]
+        return result
+
+    def record_decision(self, payload):
+        """Append a scoped decision only if the signs and last note are still current."""
+        selected = release.filters(payload.get("filters"))
+        scope = pack(selected, canonical=True)
+        with self.connect(write=True) as db:
+            rows = db.execute("""
+                SELECT snapshot FROM history
+                JOIN (SELECT id, MAX(rev) AS rev FROM history GROUP BY id) USING(id, rev)
+                ORDER BY id""")
+            view = service.view([json.loads(row[0]) for row in rows], selected)
+            revisions = {t["id"]:t["rev"] for t in view["tasks"]}
+            last = db.execute("SELECT COALESCE(MAX(id),0) FROM release_notes WHERE scope=?",
+                              (scope,)).fetchone()[0]
+            supplied = payload.get("revisions")
+            if (not isinstance(supplied, dict) or any(type(v) is not int for v in supplied.values())
+                    or supplied != revisions or type(payload.get("previous")) is not int
+                    or payload["previous"] != last):
+                raise Conflict("评审数据或记录已更新，请刷新后重试。")
+            evidence = release.evidence(view)
+            note = release.recommendation(payload, evidence)
+            at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+            key = db.execute(
+                "INSERT INTO release_notes(scope,at,revisions,note,evidence) VALUES (?,?,?,?,?)",
+                (scope, at, pack(revisions, canonical=True), pack(note), pack(evidence)),
+            ).lastrowid
+        return dict(id=key, at=at)
 
     def detail(self, key):
         key = task_id(key)

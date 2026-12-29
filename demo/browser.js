@@ -113,6 +113,6 @@
       if (result.filename) headers["X-Filename"]=result.filename.replace(/[^\x20-\x7e]/g,"_");
       op.resolve(new Response(result.body,{status:result.status,headers}));
     };
-    worker.postMessage({config:{pkg:setup.pkg, files:setup.files.split(" "), audio:setup.audio==="yes"}});
+    worker.postMessage({config:{pkg:setup.pkg, scenario:new URLSearchParams(location.search).get("scenario") || "", files:setup.files.split(" "), audio:setup.audio==="yes"}});
   } catch { fatal(); }
 })();

@@ -156,3 +156,18 @@ print("重复导入", call("import", {"csv": template}))
 ```
 
 初始样例中，该请求成功返回 `{"tasks":1,"images":2}`，每张图产生一项独立历史快照，任务修订号由 0 变为 2。同一请求不可重复任务或单内图号。发现任一任务已更新、状态无效或超出数量限制，整个批次均不写入。
+
+## 记录模型 B 的发布建议
+
+通过 `GET /api/view?compare=1&scope=weekly` 读取本轮 `release` 评测摘要、`release_filters` 当前范围、`decisions` 最新 20 条建议。将下面各字段以 JSON 提交到 `POST /api/decisions`，请求头同其他写入接口。
+
+| 字段 | 含义 |
+| --- | --- |
+| `filters` | 原样使用本轮的 `release_filters`，包含 scope、lang 和 batch |
+| `revisions` | 用返回的 tasks 构造任务编号到整数修订号的完整映射 |
+| `previous` | 该范围最近一次建议的 id，没有时填 0 |
+| `decision` | hold 暂缓全量，sample 扩大抽检，pilot 分语种试点 |
+| `pilot` | 仅试点时填写 `release.pilots` 中的一个语种代码，其他情况省略或传空字符串 |
+| `reason` | 决策依据和复核计划，共 1 至 500 字 |
+
+服务端在写事务中重新计算评测摘要，检查整批任务修订号和上条建议，再保存记录。成功返回 HTTP 201、编号和 UTC 时间。数据变化或重复提交返回 409，请刷新核对。操作不会改变图稿、模型判定和整单验收状态。在线版只在当前标签页保存，本机 SQLite 版可持久保留。

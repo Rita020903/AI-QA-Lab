@@ -1203,3 +1203,19 @@ dialog .dialoghead .quiet { min-height: 40px; min-width: 40px }
   .sample-actions .tools { flex-wrap: wrap; justify-content: start; flex-basis: 100% }
   .sample-actions .tools button { flex: 1; white-space: normal }
 }
+
+/* A recommendation belongs to a specific evaluation sample. */
+.decision { border-left: 3px solid var(--brand); scroll-margin-top: 78px }
+.decision-body { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px 22px; font-size: 13px; margin-top: 12px }
+.decision-body > div + div { border-left: 1px solid var(--line); padding-left: 20px }
+.decision-body strong { font-weight: 600 }
+.decision-body p, .decision-body small { margin-top: 4px; color: var(--dim) }
+.decision-body p.scope-shift { color: var(--warning) }
+.decision-body .stack { margin-top: 5px }
+.decision details { margin-top: 12px }
+.decision .event p { margin: 6px 0 }
+#pilotBox[hidden] { display:none }
+@media (max-width: 720px) {
+  .decision-body { grid-template-columns: 1fr }
+  .decision-body > div + div { padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--line) }
+}
