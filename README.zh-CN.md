@@ -2,7 +2,11 @@
 
 **[在线体验](https://rita020903.github.io/AI-QA-Lab/?lang=zh)** · [一分钟导览](https://rita020903.github.io/AI-QA-Lab/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/Rita020903/?lang=zh) · [下载源码](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
-**人机一致率达到 89.7%，你会批准六个语种一起上线吗？** 在这组模拟评测中，候选版在共同样本上优于基准版，但西班牙语的请求全部超时。
+多语种质检工作台把模型和人工对同一版图稿的判断放在一起。质检员可以补跑缺失结果、处理申诉，并在交付前逐单验收。
+
+[![AI QA Lab 评测总览显示模型 B 的人机一致率为 89.7%，并列出西班牙语缺口和 29 张配对图稿的判定矩阵。](docs/screenshots/demo-zh-CN.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=zh)
+
+**人机一致率达到 89.7%，六个语种都能上线吗？** 模拟评测中，29 张配对图稿有 26 张判断一致。点「查看首个缺口」，看看为什么 8 张西班牙语图稿都没计入。
 
 > 在线版通过 Pyodide 在浏览器里运行 Python 和 SQLite。刷新页面会重置示例工作区。要保留复核记录或使用 HTTP 接口，请运行本机版。
 

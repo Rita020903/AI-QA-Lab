@@ -2,7 +2,11 @@
 
 **[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
-**The model agreed with reviewers 89.7% of the time. Would you release it in all six languages?** In this simulated review, the candidate beats the baseline on the signs they both assessed. Every Spanish request timed out.
+Compare model and human judgments on the same revision of each sign. Reviewers can retry missing results, resolve appeals and check a submission before release.
+
+[![AI QA Lab shows 89.7% agreement for model B, a gap in Spanish coverage and a decision matrix for 29 paired signs.](docs/screenshots/demo-en.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=en)
+
+**Would you release model B in all six languages?** In this sample, it matched reviewers on 26 of 29 signs. Select **Check first gap** to see why all eight Spanish signs were excluded.
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Use the local app for a persistent review history and HTTP access.
 
