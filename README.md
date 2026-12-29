@@ -1,12 +1,36 @@
 # AI QA Lab
 
-**[Try the live demo](https://rita020903.github.io/AI-QA-Lab/)** · [中文](README.zh-CN.md) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
+**[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/AI-QA-Lab/portfolio/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
-Why does model B agree with reviewers more often even though all eight Spanish requests timed out? Open **Alignment** to check coverage, then follow an appeal on **EN-01** through acceptance.
+**The model agreed with reviewers 89.7% of the time. Would you release it in all six languages?** In this simulated review, the candidate beats the baseline on the signs they both assessed. Every Spanish request timed out.
 
 > The demo runs Python and SQLite in your browser using Pyodide. Reloading resets the sample workspace. Use the local app for a persistent review history and HTTP access.
 
-Compare two simulated model versions against independent human assessments, inspect individual localized signs, handle task-level appeals and accept or return submissions. English is the default. Switch with **EN / 中文**. Source signs, translations and reviewer input stay in their original languages. The detailed [metrics](docs/metrics.md) and [API guide](docs/api.md) are in Chinese.
+## My role
+
+As an intern on a multilingual QA project, I ran evaluations, traced disagreements back to individual samples and checked which judgments counted in the dashboard. A reviewer could approve a revised translation while the model's rejection still referred to the original. Counting that pair would create a disagreement nobody had actually observed.
+
+For this public version, I designed a case around fictional public signs. Reviewers compare judgments on the same revision, investigate missing results and decide whether to accept a submission. All figures below come from the simulated workspace.
+
+## How the design evolved
+
+1. **Find the gap.** My [first prototype](examples/prototype/) compared 17 signs. It showed how omitting timeouts could make agreement look reassuring. A reviewer could spot the gap, but couldn't retry the affected signs.
+2. **Check what changed.** In the current app, reviewers can retry a language, revise one sign and compare the original and current results. Editing a translation triggers a fresh review. Both earlier judgments remain in [the revision history](qa/store.py).
+3. **Keep the appeal separate.** A reviewer can uphold an appeal for a submission with several signs. That resolves the delivery decision while preserving the original model and human judgments. The [scenario tests](tests/test_scenario.py) check that accepting `EN-01` leaves the model metrics unchanged.
+
+## The rollout decision
+
+Open **Alignment** with the default regular sample. Of 48 signs, 47 have source material. A pair requires independent pass/fail judgments on the same revision.
+
+| What can we compare? | A · Baseline | B · Candidate |
+| --- | ---: | ---: |
+| Valid responses / signs with material | 47 / 47 | 36 / 47 |
+| Matches / pairs available to each model | 33 / 41 (80.5%) | 26 / 29 (89.7%) |
+| Matches on the same 29 signs | 23 / 29 | 26 / 29 |
+
+B resolved five disagreements and introduced two on the shared sample. **I'd hold the six-language rollout.** Retry the eight Spanish signs, obtain the two missing human reviews, then check coverage and disagreement by language again.
+
+English is the default. Switch with **EN / 中文**. Source signs, translations and reviewer input stay in their original languages. The detailed [metrics](docs/metrics.md) and [API guide](docs/api.md) are in Chinese.
 
 ## Run locally
 
@@ -39,9 +63,5 @@ Open [the separate workspace](http://127.0.0.1:8762/) and choose **Import** to d
 By default SQLite data persists under `.qalab/`. Use a fresh data directory to start over. The server is loopback-only, without user isolation. Do not expose it to the internet or share database files. Sample artwork uses typeset text and simulated verdicts. Replays match scripted translations, with unfamiliar revisions sent to manual review. There is no live AI or OCR integration. The examples illustrate review decisions. They cannot measure real-world language performance.
 
 Run `python3 -m unittest discover -v` for isolated tests. HTTP tests require a loopback socket. Source code is supplied under the [MIT License](LICENSE).
-
-## Earlier examples
-
-- [Early sign-review prototype](examples/prototype/)
 
 [Build and deploy the browser demo](demo/README.md)
