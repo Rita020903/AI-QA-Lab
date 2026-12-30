@@ -4,6 +4,12 @@
 
 评估一个模型能否在六个语种一起上线。点开任意一格，对照中文原稿和译文，追溯同版人审与模型的分歧。遇到超时可以单独补跑某个语种，有争议的图稿还能继续申诉、仲裁和验收。
 
+**[查看 Qwen 实测分歧](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh#ES-03-2-B)** · [自己盲审一条](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh&mode=blind) · [四条人工判断](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh&mode=review) · [评测报告与复现](docs/model-evaluation.md)
+
+**90.2% 一致就能自动放行吗？** 我用本机 Qwen2.5-1.5B-Instruct 做了六语种文本质检。常规样例与模拟人审同版一致 37/41，全部放行也能达到 35/41。改用 72 对正误译文逐条判断，模型通过了全部忠实译文，同时漏放 56 条错译，包括所有条件变化与信息遗漏。我会保留人工放行。
+
+另有一位匿名读者复核了 4 条英文译文，1 条与 Qwen 一致。[逐条对照](docs/model-evaluation.md)把这组人工判断、合成参照和下方模拟 A/B 评审分开。在线页面读取保存的结果，无需下载模型。
+
 [![上线评审中，六个语种按图稿逐格显示，西班牙语 8 张超时。旁边是中西双语对照，可单独补跑当前语种。](docs/screenshots/demo-zh-CN.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=zh)
 
 **人机一致率达到 89.7%，六个语种都能上线吗？** 模拟评测中，B 在 29 张配对图稿上与人审一致的有 26 张。西班牙语 8 张全部超时，选「ES」再点「补跑 B · 8 张」，看看为什么还有 2 张不能计入。

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>AI QA Lab · Qwen</title>
+  <link rel="icon" href="../qa/static/icon.svg">
+  <link rel="stylesheet" href="./study.css">
+  <script defer src="./study.js"></script>
+</head>
+<body>
+  <header><nav class="frame">
+    <a class="brand" id="home" href="../"><img alt="" width="30" height="30" src="../qa/static/icon.svg">AI QA Lab</a>
+    <a id="demo" href="../">Demo</a>
+    <a id="report" href="https://github.com/Rita020903/AI-QA-Lab/blob/main/docs/model-evaluation.md">Report ↗</a>
+    <div class="locale" role="group" aria-label="Language / 语言">
+      <button type="button" lang="en" data-lang="en">EN</button>
+      <button type="button" lang="zh-CN" data-lang="zh">中文</button>
+    </div>
+  </nav></header>
+  <main class="frame">
+    <div class="heading"><div>
+      <div class="kicker" id="model">QWEN</div>
+      <h1 id="title" tabindex="-1">Translation review</h1>
+    </div><div class="line">
+      <button id="review" hidden>Reviewer check</button>
+      <button id="mode" class="primary" hidden>Blind review</button>
+    </div></div>
+    <div id="view"><p role="status">Loading results… / 正在读取评测结果…</p>
+      <noscript>Enable JavaScript to explore results. / 启用 JavaScript 查看交互结果。</noscript>
+    </div>
+  </main>
+</body>
+</html>

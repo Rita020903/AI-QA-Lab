@@ -55,6 +55,9 @@ def build(out):
     stamp = release.hexdigest()[:16]
     page = re.sub(r'((?:src|href)="\./[^"]+\.(?:js|css|svg))"', r'\1?v=' + stamp + '"', page)
     if out != ROOT:
+        for name in ("study.html", "study.js", "study.css", "qwen-local.json", "reviewer-check.json"):
+            (out / "docs").mkdir(exist_ok=True)
+            shutil.copyfile(ROOT / "docs" / name, out / "docs" / name)
         for path in sources + scripts + assets:
             target = out / path.relative_to(ROOT)
             target.parent.mkdir(parents=True, exist_ok=True)

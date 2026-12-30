@@ -1,0 +1,9 @@
+{
+  "scope": "One anonymous English-only review, before model disclosure. The task included an example answer sequence. Results overlap the 144 items and are reported separately.",
+  "reviews": [
+    {"id": "EN-03-2-B", "verdict": "Q"},
+    {"id": "EN-01-2-A", "verdict": "UQ"},
+    {"id": "EN-04-2-A", "verdict": "UQ"},
+    {"id": "EN-02-2-A", "verdict": "Q"}
+  ]
+}

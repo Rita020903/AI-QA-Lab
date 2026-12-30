@@ -81,7 +81,11 @@
   toggleAll.className = "show-guide";
   toggleAll.onclick = () => { expanded = !expanded; translate(); };
   tour.append(summary, steps);
-  document.querySelector("main").prepend(tour);
+  const study = document.createElement("a");
+  study.id = "study-link";
+  study.setAttribute("translate","no");
+  // Keep the live checkpoint study separate from the mutable A/B simulation.
+  document.querySelector("main").prepend(tour, study);
 
   function setStep(next) {
     step = next;
@@ -90,6 +94,8 @@
   function translate() {
     const english = window.Lang?.en !== false;
     const content = english ? copy.en : copy.zh;
+    study.href = "./docs/study.html?lang=" + (english ? "en" : "zh");
+    study.textContent = english ? "Local Qwen study · Review 144 translations ↗" : "Qwen 本机实测 · 查看 144 条译文与分歧 ↗";
     label.textContent = (english ? "60-second tour" : "60 秒上手") + " · " + (step + 1) + "/3";
     title.textContent = content.title;
     Array.from(steps.children).forEach((item, i) => {
@@ -106,7 +112,7 @@
     toggleAll.setAttribute("aria-expanded", String(expanded));
   }
   window.addEventListener("qa-overview", ({detail}) => {
-    tour.hidden = !detail.visible;
+    tour.hidden = study.hidden = !detail.visible;
     if (detail.visible) setStep(detail.retry ? (step === 2 ? 0 : step) : 2);
   });
   document.addEventListener("click", event => {

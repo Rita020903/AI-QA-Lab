@@ -4,6 +4,12 @@
 
 Decide whether to roll out a model across six languages. Pick a sign to compare the Chinese source with its translation, trace a disagreement to the exact revision, and retry a single language. Follow disputed signs through appeal and acceptance.
 
+**[Inspect the Qwen run](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en#ES-03-2-B)** · [Try a blind review](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en&mode=blind) · [Four human judgments](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en&mode=review) · [Report and reproduction](docs/model-evaluation.md)
+
+**Would you trust 90.2% agreement?** I tested Qwen2.5-1.5B-Instruct locally on fictional sign translations. It matched 37 of 41 regular simulated reviews. Approving everything would match 35. Across 72 pairs in six languages, it accepted every faithful translation and 56 flawed ones, including every omission and every changed condition. I would keep human sign-off.
+
+An anonymous reader also judged four English examples. Qwen agreed on one. The [side-by-side review](docs/model-evaluation.md) separates that exercise from the synthetic benchmark and the A/B workflow below. The browser displays saved results. No model runs online.
+
 [![Six language rows show the eight Spanish timeouts beside a bilingual sign. Select a sign to inspect its translation or retry just that language.](docs/screenshots/demo-en.jpg)](https://rita020903.github.io/AI-QA-Lab/?lang=en)
 
 **Would you release model B with 89.7% agreement?** B matched reviewers on 26 of 29 paired signs. All eight Spanish signs timed out. Select **ES** and **Retry B · 8 signs** to see why two of them still cannot count.
