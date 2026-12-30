@@ -181,6 +181,20 @@ function decisionSummary(review) {
     · <span>退步图稿</span> ${c.loss} · <span>漏放</span> ${review.leaks}`;
 }
 
+function pilotReadiness(r) {
+  const reasons = { batch: "切回全部批次", regular: "需常规抽检", sample: "共同样本不足",
+    positive: "缺少人审通过例", challenge: "缺少关键错译拒绝例", regression: "有退步",
+    false_pass: "有漏放", false_reject: "有误杀" };
+  const lines = Object.entries(r.blocked).map(([lang, blockers]) => {
+    const c = r.by_language[lang];
+    const why = blockers.length ? blockers.map(k => '<span>'+reasons[k]+'</span>').join(' · ') : '<strong>可提名影子试点</strong>';
+    return `<p><b>${esc(lang.toUpperCase())} · ${c.b}/${c.n}</b>　${why}</p>`;
+  }).join("");
+  return `<details ${Object.keys(r.blocked).length === 1 ? "open" : ""}><summary>${r.pilots.length ? "核对试点资格" : "暂不提名，建议扩大抽检"}</summary>
+    <small>按语种检查常规抽检全部批次，至少 5 张同版共同样本，覆盖人审通过与关键错译拒绝。不得有退步、漏放或误杀。</small>
+    ${lines}<small>仅限人工复核的影子试点。未配对图稿单独处理。</small></details>`;
+}
+
 function decisionPanel() {
   const r = data.release;
   const risks = Object.entries(r.by_language).filter(([, c]) => c.loss);
@@ -208,6 +222,7 @@ function decisionPanel() {
       <div>${risks.map(([lang,c]) => `<strong>${esc(lang.toUpperCase())} · A ${c.a}/${c.n} → B ${c.b}/${c.n}</strong>`).join(" ")}
       ${losses ? `<div class="stack">${losses} ${r.losses.length>4 ? link("stat","查看全部退步","loss") : ""}</div>` : ""}
       <small>先核查退步和未配对图稿。小样本无法代表整个语种。</small></div></div>
+    ${pilotReadiness(r)}
     ${history ? `<details><summary><span>本范围的决策记录</span> · ${data.decisions.length}
       ${data.decisions[0].outdated ? "<span>此后样本记录有变化</span>" : ""}</summary>${history}</details>` : ""}
   </section>`;

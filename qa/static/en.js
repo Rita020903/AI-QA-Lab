@@ -1,6 +1,17 @@
 "use strict";
 window.PortfolioEnglish = {
   labels: {
+    "切回全部批次": "Select all batches",
+    "需常规抽检": "Use regular sampling",
+    "共同样本不足": "Too few matched signs",
+    "缺少人审通过例": "No human-approved example",
+    "缺少关键错译拒绝例": "Missing a rejected critical example",
+    "有退步": "Regression", "有漏放": "False approval", "有误杀": "False rejection",
+    "可提名影子试点": "Eligible for a shadow trial",
+    "核对试点资格": "Check pilot eligibility",
+    "暂不提名，建议扩大抽检": "No pilot yet. Expand the review sample.",
+    "按语种检查常规抽检全部批次，至少 5 张同版共同样本，覆盖人审通过与关键错译拒绝。不得有退步、漏放或误杀。": "Check each language across all regular batches. Require at least five matched signs, including a human approval and a rejected critical error. Allow no regressions or false approvals or rejections.",
+    "仅限人工复核的影子试点。未配对图稿单独处理。": "Human-reviewed shadow trials only. Review unmatched signs separately.",
     "模型 B 发布决策": "Model B release decision",
     "暂缓全量上线": "Hold rollout",
     "扩大抽检": "Expand the sample",

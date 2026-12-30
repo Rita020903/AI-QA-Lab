@@ -2,6 +2,8 @@
 
 **[在线体验](https://rita020903.github.io/AI-QA-Lab/?lang=zh)** · [一分钟导览](https://rita020903.github.io/AI-QA-Lab/?lang=zh&tour=1) · [English](README.md) · [个人作品集](https://rita020903.github.io/Rita020903/?lang=zh) · [下载源码](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
+**两版都错，为什么没退步？** 专项葡语只有一张可比图，A 和 B 都误杀。现在可以检查试点被拦下的原因，再看只有 32 个复核名额时如何取舍。[产品层对照评测](docs/product-evaluation.md)
+
 评估一个模型能否在六个语种一起上线。点开任意一格，对照中文原稿和译文，追溯同版人审与模型的分歧。遇到超时可以单独补跑某个语种，有争议的图稿还能继续申诉、仲裁和验收。
 
 **[查看 Qwen 实测分歧](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh#ES-03-2-B)** · [自己盲审一条](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh&mode=blind) · [四条人工判断](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=zh&mode=review) · [评测报告与复现](docs/model-evaluation.md)

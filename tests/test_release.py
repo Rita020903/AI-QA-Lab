@@ -64,7 +64,7 @@ class ReleaseTests(unittest.TestCase):
                        dict(decision="hold", pilot="pt")]:
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 self.submit(before, **fields)
-        self.submit(before, decision="pilot", pilot="pt")
+        self.submit(before, decision="pilot", pilot="de")
         self.query["lang"] = "en"
         scoped = self.view()
         self.assertEqual(scoped["decisions"], [])

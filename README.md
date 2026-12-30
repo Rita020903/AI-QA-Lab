@@ -2,6 +2,8 @@
 
 **[Live demo](https://rita020903.github.io/AI-QA-Lab/?lang=en)** · [60-second tour](https://rita020903.github.io/AI-QA-Lab/?lang=en&tour=1) · [中文](README.zh-CN.md) · [Portfolio](https://rita020903.github.io/Rita020903/) · [Download source](https://github.com/Rita020903/AI-QA-Lab/archive/refs/heads/main.zip)
 
+**Can two wrong decisions look safe?** A and B both rejected the only matched Portuguese sign. Try the new pilot gate and compare two ways to spend 32 review slots. [Product comparison](docs/product-evaluation.md)
+
 Decide whether to roll out a model across six languages. Pick a sign to compare the Chinese source with its translation, trace a disagreement to the exact revision, and retry a single language. Follow disputed signs through appeal and acceptance.
 
 **[Inspect the Qwen run](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en#ES-03-2-B)** · [Try a blind review](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en&mode=blind) · [Four human judgments](https://rita020903.github.io/AI-QA-Lab/docs/study.html?lang=en&mode=review) · [Report and reproduction](docs/model-evaluation.md)

@@ -141,7 +141,7 @@ class Store:
                 initial.append(json.loads(before))
                 current.append(json.loads(after))
             result = service.comparison(initial, current, query)
-            result["release"] = release.evidence(result)
+            result["release"] = release.evidence(result, query)
             selected = release.filters(query)
             result["release_filters"] = selected
             head = pack({t["id"]:t["rev"] for t in result["tasks"]}, canonical=True)
@@ -172,7 +172,7 @@ class Store:
                     or supplied != revisions or type(payload.get("previous")) is not int
                     or payload["previous"] != last):
                 raise Conflict("评审数据或记录已更新，请刷新后重试。")
-            evidence = release.evidence(view)
+            evidence = release.evidence(view, selected)
             note = release.recommendation(payload, evidence)
             at = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
             key = db.execute(

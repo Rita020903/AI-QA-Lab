@@ -367,10 +367,11 @@ function decisionForm() {
     `<option value="${esc(lang)}">${esc(data.languages[lang])}</option>`).join("");
   present("模型 B 发布决策", `<p>${esc(data.scopes[filters.scope])} · ${esc(data.languages[filters.lang] || "全部语种")} · ${esc(filters.batch || "全部批次")}</p>
     <div class="hint">${decisionSummary(data.release)}</div>
+    ${pilotReadiness(data.release)}
     <label>评审建议<select id="advice">${Object.entries(advice).map(([key, title]) =>
       `<option value="${key}" ${key === "pilot" && !pilotOptions ? "disabled" : ""}>${title}</option>`).join("")}</select></label>
     <div id="pilotBox" hidden><label>试点语种<select id="pilot">${pilotOptions}</select></label>
-      <small>只列出有共同样本、未出现退步或漏放的语种。未配对图稿仍需复核。</small></div>
+      <small>仅限人工复核的影子试点。未配对图稿单独处理。</small></div>
     <label>决策依据和下一步<textarea id="reason" rows="3" maxlength="500" required
       placeholder="说明哪些图稿影响了判断，还需要谁补充什么证据。"></textarea></label>
     <small>仅保存本次建议与指标快照，不会发布模型或改变图稿判定。</small>
